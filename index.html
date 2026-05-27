@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Таро-диагностика на 3 карты</title>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #3b1435 0%, #160817 42%, #070409 100%);
+      color:#fff;
+      padding:26px 16px 40px;
+    }
+    .app{max-width:520px;margin:0 auto;}
+    .hero{text-align:center;padding:18px 0 24px;}
+    .brand{
+      font-family: Georgia, serif;
+      font-size:46px;
+      line-height:0.95;
+      margin:0;
+      background:linear-gradient(90deg,#ffd7ef,#ff65b7,#d34dff);
+      -webkit-background-clip:text;
+      color:transparent;
+      letter-spacing:.5px;
+    }
+    .subtitle{color:#bfa9bd;font-size:16px;margin:14px 0 0;}
+    .card{
+      background:rgba(18,12,24,.72);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:28px;
+      padding:22px;
+      box-shadow:0 24px 60px rgba(0,0,0,.35), inset 0 0 45px rgba(255,76,174,.05);
+      backdrop-filter: blur(8px);
+      margin-bottom:18px;
+    }
+    label{display:block;margin:0 0 10px;color:#f4e8f2;font-weight:700;font-size:18px;}
+    input, textarea{
+      width:100%;
+      border:1px solid rgba(255,255,255,.14);
+      background:#110b17;
+      color:#fff;
+      border-radius:20px;
+      padding:16px 18px;
+      font-size:16px;
+      outline:none;
+    }
+    textarea{height:120px;resize:none;line-height:1.45;}
+    input::placeholder,textarea::placeholder{color:#7e6b7b;}
+    .tabs{
+      display:flex;
+      gap:8px;
+      background:rgba(8,5,12,.55);
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:24px;
+      padding:8px;
+      margin:18px 0;
+    }
+    .tab{
+      flex:1;
+      border:0;
+      border-radius:18px;
+      padding:13px 8px;
+      color:#cbb7c8;
+      background:transparent;
+      font-weight:700;
+      font-size:15px;
+      cursor:pointer;
+    }
+    .tab.active{background:#ec61b1;color:white;box-shadow:0 0 26px rgba(236,97,177,.45)}
+    .limit{text-align:center;color:#a996a8;margin:10px 0 18px;font-size:15px;}
+    .dots{text-align:center;margin:6px 0;letter-spacing:7px;color:#ec61b1;font-size:26px;}
+    .btn{
+      width:100%;
+      border:0;
+      border-radius:20px;
+      padding:18px 20px;
+      font-size:20px;
+      font-weight:800;
+      cursor:pointer;
+      color:#fff;
+      background:linear-gradient(135deg,#ff71bf,#a950d6);
+      box-shadow:0 18px 36px rgba(236,97,177,.28);
+    }
+    .btn:disabled{opacity:.48;cursor:not-allowed;box-shadow:none;}
+    .small{font-size:13px;color:#9f8b9d;text-align:center;margin-top:12px;line-height:1.4;}
+    .result{display:none;animation:show .35s ease;}
+    @keyframes show{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .questionBox{color:#d8c5d5;font-size:15px;line-height:1.45;margin-bottom:18px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.05)}
+    .cardsGrid{display:grid;grid-template-columns:1fr;gap:14px;}
+    .tarot{
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:22px;
+      padding:18px;
+      background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+    }
+    .position{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:#e96fbb;font-weight:800;}
+    .cardName{font-size:24px;font-weight:850;margin:7px 0 9px;}
+    .meaning{color:#d9c8d7;line-height:1.52;font-size:16px;}
+    .advice{
+      margin-top:18px;
+      padding:18px;
+      border-radius:22px;
+      background:rgba(236,97,177,.12);
+      border:1px solid rgba(236,97,177,.25);
+      color:#f7eafa;
+      line-height:1.55;
+    }
+    .footer{text-align:center;color:#7c6d7b;font-size:13px;margin-top:18px;}
+    .reset{background:transparent;border:0;color:#e96fbb;margin-top:14px;font-size:15px;cursor:pointer;}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <h1 class="brand">Таро глубин</h1>
+      <p class="subtitle">Мягкая диагностика на 3 карты</p>
+    </section>
+
+    <section class="card form" id="formBlock">
+      <label for="name">Как тебя зовут? <span style="color:#8d7b8b;font-weight:500">необязательно</span></label>
+      <input id="name" placeholder="Например: Анна" />
+
+      <div class="tabs">
+        <button class="tab active" data-type="love">💗 Отношения</button>
+        <button class="tab" data-type="money">💰 Деньги</button>
+        <button class="tab" data-type="self">✨ Состояние</button>
+      </div>
+
+      <label for="question">Задай свой вопрос картам</label>
+      <textarea id="question" placeholder="Что мне нужно знать о моей ситуации?"></textarea>
+
+      <div class="dots">● ● ●</div>
+      <div class="limit" id="limitText">Осталось 3 расклада сегодня</div>
+      <button class="btn" id="startBtn">Начать расклад</button>
+      <div class="small">Лимит обновляется каждый день. Это бережная подсказка, а не приговор.</div>
+    </section>
+
+    <section class="card result" id="resultBlock">
+      <div class="questionBox" id="questionView"></div>
+      <div class="cardsGrid" id="cardsGrid"></div>
+      <div class="advice" id="finalAdvice"></div>
+      <button class="reset" onclick="location.reload()">Задать новый вопрос</button>
+    </section>
+
+    <div class="footer">@svetlana_taronumerolog</div>
+  </main>
+
+<script>
+  const LIMIT = 3;
+  const todayKey = new Date().toISOString().slice(0,10);
+  const storageKey = 'svetlana_tarot_limit_' + todayKey;
+  let currentType = 'love';
+
+  const decks = {
+    love: [
+      {name:'Влюблённые', text:'Здесь важен честный выбор. Не между двумя людьми, а между “как удобно” и “как по-настоящему”.'},
+      {name:'Луна', text:'В ситуации много недосказанности. Не додумывай за человека. Смотри на поступки, а не на красивые намёки.'},
+      {name:'Императрица', text:'Твоя сила сейчас — не в контроле, а в ценности себя. Когда ты выбираешь себя, отношение к тебе меняется.'},
+      {name:'Отшельник', text:'Нужно пространство. Не чтобы исчезнуть, а чтобы услышать себя без чужого шума и тревоги.'},
+      {name:'Сила', text:'Чувства есть, но важно не давить. Мягкость сейчас работает сильнее, чем попытка всё выяснить сразу.'},
+      {name:'Башня', text:'Старый сценарий трещит. Это неприятно, но именно так уходит то, что держалось на напряжении.'},
+      {name:'Звезда', text:'Есть надежда и восстановление. Но не беги вперёд — сначала верни себе спокойствие.'},
+      {name:'Справедливость', text:'Ситуация просит честности. Где ты закрывала глаза — там придётся увидеть правду.'}
+    ],
+    money: [
+      {name:'Маг', text:'Деньги приходят через инициативу. Не жди идеального момента — покажи, что ты умеешь уже сейчас.'},
+      {name:'Колесо Фортуны', text:'Открывается шанс. Но он сработает только через действие, а не через ожидание знака сверху.'},
+      {name:'Император', text:'Нужна структура: цена, продукт, план, дисциплина. Деньги любят не хаос, а ясность.'},
+      {name:'Дьявол', text:'Есть риск зависнуть в страхе или быстрых обещаниях. Проверяй, где тобой управляет тревога.'},
+      {name:'Солнце', text:'Доход растёт через проявленность. Людям нужно увидеть тебя, твой голос, твой результат.'},
+      {name:'Умеренность', text:'Не время резких движений. Маленькие регулярные шаги дадут больше, чем рывок из паники.'},
+      {name:'Мир', text:'Тема может выйти на новый уровень: онлайн, другая аудитория, расширение, новый формат.'},
+      {name:'Жрица', text:'Ответ уже есть внутри, но ты можешь его обесценивать. Доверяй своей насмотренности и опыту.'}
+    ],
+    self: [
+      {name:'Жрица', text:'Ты чувствуешь больше, чем можешь объяснить. Сейчас важно не спорить с интуицией.'},
+      {name:'Повешенный', text:'Состояние паузы не случайно. Жизнь как будто просит посмотреть на всё под другим углом.'},
+      {name:'Смерть', text:'Заканчивается старый этап. Не цепляйся за версию себя, которой уже тесно.'},
+      {name:'Звезда', text:'Ты восстанавливаешься. Даже если медленно. Не требуй от себя быть сильной каждую минуту.'},
+      {name:'Суд', text:'Просыпается важное понимание. То, что раньше казалось случайностью, складывается в картину.'},
+      {name:'Умеренность', text:'Тебе нужен режим бережности. Меньше перегруза, больше простых действий, которые возвращают опору.'},
+      {name:'Шут', text:'Начинается новый цикл. Страшно — да. Но старый сценарий уже не вдохновляет.'},
+      {name:'Сила', text:'В тебе больше внутренней опоры, чем кажется. Главное — не путать силу с терпением через боль.'}
+    ]
+  };
+
+  const positions = ['Что происходит сейчас', 'Что скрыто глубже', 'Совет карт'];
+
+  function getCount(){ return Number(localStorage.getItem(storageKey) || 0); }
+  function setCount(v){ localStorage.setItem(storageKey, String(v)); }
+  function updateLimit(){
+    const left = Math.max(0, LIMIT - getCount());
+    document.getElementById('limitText').textContent = `Осталось ${left} ${left === 1 ? 'расклад' : 'расклада'} сегодня`;
+    document.getElementById('startBtn').disabled = left <= 0;
+    if(left <= 0) document.getElementById('startBtn').textContent = 'Лимит на сегодня закончился';
+  }
+
+  document.querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentType = btn.dataset.type;
+    });
+  });
+
+  function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+
+  document.getElementById('startBtn').addEventListener('click',()=>{
+    if(getCount() >= LIMIT) return updateLimit();
+
+    const name = document.getElementById('name').value.trim();
+    const question = document.getElementById('question').value.trim() || 'Что мне нужно знать о моей ситуации?';
+    const selected = shuffle(decks[currentType]).slice(0,3);
+
+    setCount(getCount()+1);
+    updateLimit();
+
+    document.getElementById('questionView').innerHTML = `${name ? name + ', ' : ''}<b>твой вопрос:</b><br>${question}`;
+    document.getElementById('cardsGrid').innerHTML = selected.map((card,i)=>`
+      <div class="tarot">
+        <div class="position">${positions[i]}</div>
+        <div class="cardName">${card.name}</div>
+        <div class="meaning">${card.text}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('finalAdvice').innerHTML = `<b>Главный вывод:</b><br>Карты показывают не случайность, а сценарий. Сейчас важно не торопиться с выводами, а увидеть: где ты действуешь из любви к себе, а где — из страха потерять контроль.`;
+
+    document.getElementById('formBlock').style.display='none';
+    document.getElementById('resultBlock').style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  updateLimit();
+</script>
+</body>
+</html>
